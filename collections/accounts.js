@@ -1,30 +1,26 @@
-const mongodb = require('mongodb');
+const { getCollection } = require('./db');
 
-require('dotenv').config();
-const uri = process.env.MONGODB_URI;
-
-function connect() {
-	return new mongodb.MongoClient(uri).db('everydaySns').collection("accounts");
+function accountsCollection() {
+	return getCollection('accounts');
 }
 
 async function insertOne(doc) {
-	return await connect().insertOne(doc);
-}
-
-async function findAll() {
-	return await connect().find().toArray(); 
+	return accountsCollection().insertOne(doc);
 }
 
 async function findById(target) {
-    return await connect().findOne({id : target});
+	return accountsCollection().findOne({ id: target });
 }
 
 async function updateUserImg(userId, url) {
-	return await connect().updateOne(
-		{id: userId}, 
-		{$set: {image: url}}
+	return accountsCollection().updateOne(
+		{ id: userId },
+		{ $set: { image: url } }
 	);
 }
+
 module.exports = {
-	insertOne, findAll, findById, updateUserImg
+	insertOne,
+	findById,
+	updateUserImg,
 };

@@ -1,70 +1,63 @@
 const express = require('express');
-const router = express.Router();
-const multer = require('multer');
-const fs = require('fs');
-const path = require('path')
+const path = require('path');
 
 const account = require('../collections/accounts');
-const articles = require('../collections/articles')
+const articles = require('../collections/articles');
+const { requireAuth, asyncHandler } = require('../middleware/auth');
+const { createDiskUpload, safeUnlinkStatic, sanitizeSegment } = require('../middleware/upload');
 
-router.use((req, res, next) => {
-	if(!req.session.authUser) {
-		return res.redirect('/account/signin');
-	}
-	next();
-})
+const router = express.Router();
 
-// ======multer
-const profileUpload = multer({
-	storage: multer.diskStorage({
-		destination: (req, file, cb) => {
-			const uploadPath = path.join(__dirname, '..', 'static', 'images', 'user', req.session.authUser.id);
-			if(!fs.existsSync(uploadPath)){
-				fs.mkdirSync(uploadPath);
+router.use(requireAuth);
+
+const profileUpload = createDiskUpload('user', (req) => {
+	const userSegment = sanitizeSegment(req.session.authUser.id);
+	return `${userSegment}${Date.now()}`;
+});
+
+router
+	.route('/')
+	.get((req, res) => res.redirect('/user/myinfo'))
+	.post((req, res) => res.redirect('/user/myinfo'));
+
+router
+	.route('/myinfo')
+	.get(
+		asyncHandler(async (req, res) => {
+			const user = req.session.authUser;
+			const postList = await articles.getByWriter(user._id);
+			return res.render('user/myinfo', { user, postList });
+		})
+	)
+	.post(
+		profileUpload.single('profile'),
+		asyncHandler(async (req, res) => {
+			const user = req.session.authUser;
+			if (!req.file) {
+				const postList = await articles.getByWriter(user._id);
+				return res.render('user/myinfo', { user, postList });
 			}
-			cb(null, uploadPath);
-		},
-		filename: (req, file, cb) => {
-			let profileName = req.session.authUser.id + Date.now();
-			cb(null, profileName);
-		}
-	})
-})
-router.route('/')
-	.get((req, res) => res.redirect('user/myinfo'))
-	.post((req, res) => res.redirect('user/myinfo'));
 
-router.route('/myinfo')
-	.get (async (req, res) => {
-		let user = req.session.authUser;
-		let postList = await articles.getByWriter(user._id);
-		res.render('user/myinfo', {user, postList});
-	})
-	.post(profileUpload.single('profile'), async (req, res) => {
-		let user = req.session.authUser;
-		// 기존 이미지 삭제
-		const userImage = path.join(__dirname, '..', 'static', user.image);
-		if (fs.existsSync(userImage)) {
-			try {
-				fs.unlinkSync(userImage);
-				console.log("image delete");
-			} catch (error) {
-				console.log(error);
+			if (user.image) {
+				const allowedSubDir = path.join('user', sanitizeSegment(user.id));
+				safeUnlinkStatic(user.image, allowedSubDir);
 			}
-		}else {
-			console.log('no')
-		}
-		// 이미지 업로드
-		const url = `/images/user/${user.id}/${req.file.filename}`;
-		let result = await account.updateUserImg(user.id, url);
-		let postList = await articles.getByWriter(user.id);
-		req.session.authUser = await account.findById(user.id);
-		res.render('user/myinfo', {user : req.session.authUser, postList});
-	})
 
-router.get("/exit", (req, resp)=>{
-	req.session.destroy();
-	resp.redirect("/");
+			const userSegment = sanitizeSegment(user.id);
+			const url = `/images/user/${userSegment}/${req.file.filename}`;
+			await account.updateUserImg(user.id, url);
+
+			const refreshedUser = (await account.findById(user.id)) || { ...user, image: url };
+			req.session.authUser = refreshedUser;
+			const postList = await articles.getByWriter(refreshedUser._id);
+			return res.render('user/myinfo', { user: refreshedUser, postList });
+		})
+	);
+
+router.get('/exit', (req, res) => {
+	req.session.destroy(() => {
+		res.redirect('/');
+	});
 });
 
 module.exports = router;
