@@ -35,8 +35,8 @@
 							<div class="more">
 								<button type="button" onclick="moreContent(this)" class="moreBtn"><i class="fi fi-rr-menu-dots"></i></button>
 								<div class="moreContent col">
-									<div><button onclick="location.href='/article/modify?articleId=<%= found._id.toString()%>'" class="postModify"><i class="fi fi-rr-edit"></i>수정하기</button></div>
-									<div><button href="" class="postDelete" onclick="isModal('flex')"><i class="fi fi-rr-trash"></i>삭제하기</button></div>
+									<div><button type="button" onclick="location.href='/article/modify?articleId=<%= found._id.toString()%>'" class="postModify"><i class="fi fi-rr-edit"></i>수정하기</button></div>
+									<div><button type="button" class="postDelete" onclick="isModal('flex')"><i class="fi fi-rr-trash"></i>삭제하기</button></div>
 								</div>
 							</div>
 						<% } %> 
@@ -73,15 +73,15 @@
 							</div>
 						</div>
 						<div class="commentsList">
-							<% found.comments.forEach(elm => { %> 
+							<% (found.comments || []).forEach(elm => { %> 
 								<div class="row comment">
 									<div>
-										<img src="<%= elm.commneterImage %> " alt="<%= elm.commenterId %> image" class="userProfileImg">
+										<img src="<%= elm.commneterImage %>" alt="<%= elm.commenterId %> image" class="userProfileImg" onerror="this.src='/images/user/userProfile.png'">
 									</div>
 									<div class="grow1 messageArea">
 										<div>
 											<span class="commenterId"><%= elm.commenterId %></span>
-											<span class="createAt"><%= elm.createdAt.toLocaleString() %> </span>
+											<span class="createAt"><%= new Date(elm.createdAt).toLocaleString() %></span>
 										</div>
 										<div class="commnetMessage"><%= elm.commnetMessage %></div>
 									</div>

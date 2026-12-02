@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<%- include("../common/meta.ejs") %> 
-	<title>Document</title>
+	<title>수정하기 | #일상</title>
 	<link rel="icon" type="image/svg" href="/images/favicon.svg"/>
 	<link rel="stylesheet" href="/css/common/normalize.css">
 	<link rel="stylesheet" href="/css/common/default.css">
@@ -28,28 +28,21 @@
 								<span class="isPraivate"><i class="fi fi-rr-eye-crossed"></i></span>
 							<% } %> 
 						</p>
-						<% if(found.type == 'private') {%> 
-							<label class="row">
-								<input type="checkbox" name="type" value="private" class="privatChk" checked><span>비공개</span>
-							</label>
-						<% } else { %>
-							<label class="row">
-								<input type="checkbox" name="type" value="private" class="privatChk"><span>비공개</span>
-							</label>
-						<% } %> 
+						<label class="row">
+							<input type="checkbox" name="type" value="private" class="privatChk" form="updatePostForm" <%= found.type === 'private' ? 'checked' : '' %>><span>비공개</span>
+						</label>
 					</div>
 				</div>
 				<div class="content">
-					<form action="/article/modify" method="post" enctype="multipart/form-data" class="col writeForm" name="updatePostForm">
+					<form id="updatePostForm" action="/article/modify" method="post" enctype="multipart/form-data" class="col writeForm" name="updatePostForm">
 						<input type="hidden" name="id" value="<%= found._id.toString() %>">
-						<textarea name="message" onfocus="this.value = this.value;" autofocus><%= found.post %></textarea>
+						<textarea name="message" autofocus><%= found.post %></textarea>
 						<%if(found.attachs[0]) { %>
 								<div class="imageContainer">
 									<div style="padding-bottom: 200px;"></div>
 									<div class="imageWrap row">
 										<% found.attachs.forEach(elm => { %> 
 											<div class="img" style="background-image: url('<%= elm %>');">
-												<input type="hidden" name="imgFIle" value="<%= elm %>">
 											<img src="<%= elm %>" alt=""></div>
 										<% }) %> 
 									</div>
@@ -58,7 +51,6 @@
 							<%}%>
 							<label for="attaches" class="row fileModify">
 								<span class="btn fileBtn" type="button"><i class="fi fi-rr-picture"></i> 파일 변경하기</span>
-								<!-- 인풋 히든으로 기본 값 정보 받아와야할려나, 파일 변경하게 되면 기본 값 리셋시키고..... 🤦🏻‍♀️ -->
 								<input type="file" name="attaches" id="attaches" accept="image/*" onchange="preview(event)" multiple>
 							</label>
 							<div>
@@ -84,10 +76,8 @@
 					</div>`
 			userInfoLink.innerHTML = html;
 		}
-		// textarea focus
-		let message = document.updatePostForm.message;
-		var len = message.value.length;
-		message.value = document.updatePostForm.message.value; 
+		const message = document.updatePostForm.message;
+		const len = message.value.length;
 		message.focus();
 		message.setSelectionRange(len, len);
 
@@ -104,7 +94,8 @@
 					'beforebegin', html
 				);
 			}else {
-				document.querySelector('.imageWrap').style.display = 'none';
+				const imageWrap = document.querySelector('.imageWrap');
+				if (imageWrap) imageWrap.style.display = 'none';
 			}
 			document.querySelector(".previewWrap").innerHTML ="";
 			if (evt.target.files) {

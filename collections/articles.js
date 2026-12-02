@@ -1,83 +1,106 @@
-const mongodb = require('mongodb');
+const { getCollection, toObjectId } = require('./db');
 
-require('dotenv').config();
-const uri = process.env.MONGODB_URI;
-
-function connect() {
-	return new mongodb.MongoClient(uri).db('everydaySns').collection("articles");
-}
-
-module.exports.add = async function(article) {
-	return await connect().insertOne(article);
-}
-
-module.exports.findAll = async function() {
-	const found = await connect().aggregate([
-		{$lookup: {
+const WRITER_LOOKUP_STAGES = [
+	{
+		$lookup: {
 			from: 'accounts',
-			localField: "writerdata",
-			foreignField: "_id",
-			as: 'writerInfo'
-		}},
-		{$unwind: "$writerInfo"},
-		{$sort: {createAt: -1}}
-	]).toArray();
-	return found;
-}
-module.exports.getVisibleSome = async function(userId) {
-	const query = {"$or" : [{writerId : userId },  {  type : "public" } ] };
-	return await connect().find(query).sort("createdAt", -1).toArray();
+			localField: 'writerdata',
+			foreignField: '_id',
+			as: 'writerInfo',
+		},
+	},
+	{ $unwind: '$writerInfo' },
+];
+
+function articlesCollection() {
+	return getCollection('articles');
 }
 
-module.exports.getByWriter = async function(writerId) {
-	// return await connect().find({writerId : writerId }).sort("createAt", -1).toArray();
-	const found = await connect().aggregate([
-		{$match:  {writerdata : new mongodb.ObjectId(writerId)}},
-		{$lookup: {
-			from: 'accounts',
-			localField: "writerdata",
-			foreignField: "_id",
-			as: 'writerInfo'
-		}},
-		{$unwind: "$writerInfo"},
-		{$sort: {createAt: -1}}
-	]).toArray();
-	return found;
+async function add(article) {
+	return articlesCollection().insertOne(article);
 }
-module.exports.findById = async function(target) {
-	return await connect().findOne({_id : new mongodb.ObjectId(target)});
+
+async function findAll() {
+	return articlesCollection()
+		.aggregate([...WRITER_LOOKUP_STAGES, { $sort: { createAt: -1 } }])
+		.toArray();
 }
-module.exports.addComment = async function(targetId, comment) {
-	return await connect().updateOne(
-		{_id : new mongodb.ObjectId(targetId)},
-		{$push: {comments: comment}}
+
+async function getByWriter(writerId) {
+	const oid = toObjectId(writerId);
+	if (!oid) {
+		return [];
+	}
+	return articlesCollection()
+		.aggregate([
+			{ $match: { writerdata: oid } },
+			...WRITER_LOOKUP_STAGES,
+			{ $sort: { createAt: -1 } },
+		])
+		.toArray();
+}
+
+async function findById(target) {
+	const oid = toObjectId(target);
+	if (!oid) {
+		return null;
+	}
+	return articlesCollection().findOne({ _id: oid });
+}
+
+async function addComment(targetId, comment) {
+	const oid = toObjectId(targetId);
+	if (!oid) {
+		return null;
+	}
+	return articlesCollection().updateOne(
+		{ _id: oid },
+		{ $push: { comments: comment } }
 	);
 }
-module.exports.aggregateData = async function(target) {
-	const found = await connect().aggregate([
-		{$match:  {_id : new mongodb.ObjectId(target)}},
-		{$lookup: {
-			from: 'accounts',
-			localField: "writerdata",
-			foreignField: "_id",
-			as: 'writerInfo'
-		}},
-		{$unwind: "$writerInfo"},
-	]).next();
-	return found;
+
+async function aggregateData(target) {
+	const oid = toObjectId(target);
+	if (!oid) {
+		return null;
+	}
+	return articlesCollection()
+		.aggregate([{ $match: { _id: oid } }, ...WRITER_LOOKUP_STAGES])
+		.next();
 }
 
-module.exports.deletePost = async function(id) {
-	return await connect().deleteOne({_id : new mongodb.ObjectId(id)});
+async function deletePost(id) {
+	const oid = toObjectId(id);
+	if (!oid) {
+		return null;
+	}
+	return articlesCollection().deleteOne({ _id: oid });
 }
 
-module.exports.modifyPost = async function(id, obj) {
-	return await connect().updateOne(
-		{_id : new mongodb.ObjectId(id)}, 
-		{$set :  {
-			post: obj.message,
-			type: obj.type,
-			attachs: obj.attachs
-		}}
+async function modifyPost(id, obj) {
+	const oid = toObjectId(id);
+	if (!oid) {
+		return null;
+	}
+	return articlesCollection().updateOne(
+		{ _id: oid },
+		{
+			$set: {
+				post: obj.message,
+				type: obj.type,
+				attachs: obj.attachs,
+			},
+		}
 	);
 }
+
+module.exports = {
+	add,
+	findAll,
+	getByWriter,
+	findById,
+	addComment,
+	aggregateData,
+	deletePost,
+	modifyPost,
+};

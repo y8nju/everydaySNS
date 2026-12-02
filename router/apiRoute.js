@@ -1,40 +1,55 @@
 const express = require('express');
 const uuid = require('uuid');
-const router = express.Router();
 const accounts = require('../collections/accounts');
 const articles = require('../collections/articles');
+const { requireAuthApi, asyncHandler } = require('../middleware/auth');
 
-router.get("/idCheck", async(req, res) => {
-	let found = await accounts.findById(req.query.id);
-	console.log(req.query.id)
-	const obj = {};
-	if(found) {
-		obj.success = false;
-	}else {
-		obj.success = true;
-	}
-	res.json(obj);
-})
+const router = express.Router();
 
-router.post('/comment' , async(req, res) => {
-	let targetId = req.body.targetId; // 현재 게시글 _id
-	console.log(targetId);
-	let commentId = uuid.v4().split('-')[0];
-	let comment = {
-		_id: commentId,
-		commenterId : req.session.authUser.id,
-		commneterName: req.session.authUser.name,
-		commneterImage: req.session.authUser.image,
-		commnetMessage: req.body.message,
-		createdAt: new Date()
-	}
-	await articles.addComment(targetId, comment);
-	let found = await articles.findById(targetId);
-	let obj = {
-		success: true,
-		comment: found.comments
-	}
-	res.json(obj);
-})
+router.get(
+	'/idCheck',
+	asyncHandler(async (req, res) => {
+		const id = String(req.query.id || '').trim();
+		if (!id) {
+			return res.status(400).json({ success: false });
+		}
+		const found = await accounts.findById(id);
+		return res.json({ success: !found });
+	})
+);
+
+router.post(
+	'/comment',
+	requireAuthApi,
+	asyncHandler(async (req, res) => {
+		const targetId = String(req.body.targetId || '').trim();
+		const message = String(req.body.message || '').trim();
+		if (!targetId || !message) {
+			return res.status(400).json({ success: false, message: '댓글 내용을 입력하세요' });
+		}
+
+		const targetArticle = await articles.findById(targetId);
+		if (!targetArticle) {
+			return res.status(404).json({ success: false, message: '게시글을 찾을 수 없습니다' });
+		}
+
+		const { authUser } = req.session;
+		const comment = {
+			_id: uuid.v4().split('-')[0],
+			commenterId: authUser.id,
+			commneterName: authUser.name,
+			commneterImage: authUser.image || '/images/user/userProfile.png',
+			commnetMessage: message,
+			createdAt: new Date(),
+		};
+
+		await articles.addComment(targetId, comment);
+		const updated = await articles.findById(targetId);
+		return res.json({
+			success: true,
+			comment: updated ? updated.comments : [],
+		});
+	})
+);
 
 module.exports = router;

@@ -1,25 +1,20 @@
-
 logout();
+
 function preview(evt) {
-	if(evt.target.files && evt.target.files[0]) {
-		// image preview
-		console.log(evt.target.files[0]);
-		let reader = new FileReader();	// browser host 객체
+	if (evt.target.files && evt.target.files[0]) {
+		const reader = new FileReader();
 		reader.readAsDataURL(evt.target.files[0]);
-		reader.onload = function(rst) {
-			console.log(rst.target.result);
+		reader.onload = function (rst) {
 			document.querySelector('.userProfileImg').src = rst.target.result;
-		}
-		// update button
-		let updateBtn = document.querySelector('.updateBtn');
-		updateBtn.style.display = 'block'
+		};
+		document.querySelector('.updateBtn').style.display = 'block';
 	}
 }
 
 function logout() {
-	let userInfoLink = document.querySelector('.headerRight');
-	let html = `
+	const userInfoLink = document.querySelector('.headerRight');
+	if (!userInfoLink) return;
+	userInfoLink.innerHTML = `
 		<a href="/user/exit" class="loginoutLink"><button type="button"><i class="fi fi-rr-sign-out-alt"></i> Logout</button></a>
-	`
-	userInfoLink.innerHTML = html;
+	`;
 }
