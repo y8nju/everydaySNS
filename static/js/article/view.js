@@ -1,3 +1,13 @@
+function moreContent() {
+	const menu = document.querySelector('.moreContent');
+	if (menu) menu.classList.toggle('active');
+}
+
+function isModal(displayValue) {
+	const modal = document.querySelector('#modal');
+	if (modal) modal.style.display = displayValue;
+}
+
 function createCommentElement(comment) {
 	const wrapper = document.createElement('div');
 	wrapper.className = 'row comment';

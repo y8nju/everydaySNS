@@ -1,5 +1,3 @@
-login();
-
 function test() {
 	const pass = document.querySelector('.pass');
 	const passChk = document.querySelector('.passChk');
@@ -31,12 +29,4 @@ async function idCheck(evt) {
 			idErr.style.color = 'var(--errorColor)';
 		}
 	}
-}
-
-function login() {
-	const userInfoLink = document.querySelector('.headerRight');
-	if (!userInfoLink) return;
-	userInfoLink.innerHTML = `
-		<a href="/account/signin" class="loginoutLink"><button type="button"><i class="fi fi-rr-sign-in-alt"></i> Login</button></a>
-	`;
 }

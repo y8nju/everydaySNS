@@ -12,16 +12,18 @@ const WRITER_LOOKUP_STAGES = [
 	{ $unwind: '$writerInfo' },
 ];
 
-function articlesCollection() {
+async function articlesCollection() {
 	return getCollection('articles');
 }
 
 async function add(article) {
-	return articlesCollection().insertOne(article);
+	const col = await articlesCollection();
+	return col.insertOne(article);
 }
 
 async function findAll() {
-	return articlesCollection()
+	const col = await articlesCollection();
+	return col
 		.aggregate([...WRITER_LOOKUP_STAGES, { $sort: { createAt: -1 } }])
 		.toArray();
 }
@@ -31,7 +33,8 @@ async function getByWriter(writerId) {
 	if (!oid) {
 		return [];
 	}
-	return articlesCollection()
+	const col = await articlesCollection();
+	return col
 		.aggregate([
 			{ $match: { writerdata: oid } },
 			...WRITER_LOOKUP_STAGES,
@@ -45,7 +48,8 @@ async function findById(target) {
 	if (!oid) {
 		return null;
 	}
-	return articlesCollection().findOne({ _id: oid });
+	const col = await articlesCollection();
+	return col.findOne({ _id: oid });
 }
 
 async function addComment(targetId, comment) {
@@ -53,7 +57,8 @@ async function addComment(targetId, comment) {
 	if (!oid) {
 		return null;
 	}
-	return articlesCollection().updateOne(
+	const col = await articlesCollection();
+	return col.updateOne(
 		{ _id: oid },
 		{ $push: { comments: comment } }
 	);
@@ -64,7 +69,8 @@ async function aggregateData(target) {
 	if (!oid) {
 		return null;
 	}
-	return articlesCollection()
+	const col = await articlesCollection();
+	return col
 		.aggregate([{ $match: { _id: oid } }, ...WRITER_LOOKUP_STAGES])
 		.next();
 }
@@ -74,7 +80,8 @@ async function deletePost(id) {
 	if (!oid) {
 		return null;
 	}
-	return articlesCollection().deleteOne({ _id: oid });
+	const col = await articlesCollection();
+	return col.deleteOne({ _id: oid });
 }
 
 async function modifyPost(id, obj) {
@@ -82,7 +89,8 @@ async function modifyPost(id, obj) {
 	if (!oid) {
 		return null;
 	}
-	return articlesCollection().updateOne(
+	const col = await articlesCollection();
+	return col.updateOne(
 		{ _id: oid },
 		{
 			$set: {

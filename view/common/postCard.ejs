@@ -1,0 +1,25 @@
+<article class="postcontainer card col" onclick="location.href='/article/view?articleId=<%= data._id.toString() %>'">
+	<div class="writerInfo row">
+		<img src="<%= data.writerInfo.image || '/images/user/userProfile.png' %>" alt="<%= data.writerInfo.id %> image" class="userProfileImg" onerror="this.src='/images/user/userProfile.png'">
+		<div>
+			<p class="writerId">
+				<span>@<%= data.writerInfo.id %></span>
+				<% if (data.type === 'private') { %>
+					<span class="isPraivate"><i class="fi fi-rr-eye-crossed"></i></span>
+				<% } %>
+			</p>
+			<p class="createAt"><span><%= new Date(data.createAt).toLocaleString() %></span></p>
+		</div>
+	</div>
+	<div class="content">
+		<div class="message"><%= data.post %></div>
+		<%- include("./postImages.ejs", { attachs: data.attachs }) %>
+	</div>
+	<div class="commentWrap">
+		<div class="responseArea">
+			<div>
+				<span>댓글</span> <span><%= (data.comments || []).length %></span>
+			</div>
+		</div>
+	</div>
+</article>

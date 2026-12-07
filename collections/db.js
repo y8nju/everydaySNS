@@ -4,20 +4,34 @@ const { MongoClient, ObjectId } = require('mongodb');
 const DB_NAME = process.env.MONGODB_DB || 'everydaySns';
 
 let client = null;
+let connectPromise = null;
 
-function getClient() {
-	if (!client) {
+async function getClient() {
+	if (!connectPromise) {
 		const uri = process.env.MONGODB_URI;
 		if (!uri) {
 			throw new Error('MONGODB_URI environment variable is not set');
 		}
-		client = new MongoClient(uri);
+		const nextClient = new MongoClient(uri);
+		connectPromise = nextClient
+			.connect()
+			.then(() => {
+				client = nextClient;
+				return client;
+			})
+			.catch(async (err) => {
+				connectPromise = null;
+				client = null;
+				await nextClient.close().catch(() => {});
+				throw err;
+			});
 	}
-	return client;
+	return connectPromise;
 }
 
-function getCollection(name) {
-	return getClient().db(DB_NAME).collection(name);
+async function getCollection(name) {
+	const connectedClient = await getClient();
+	return connectedClient.db(DB_NAME).collection(name);
 }
 
 function toObjectId(id) {
@@ -28,9 +42,11 @@ function toObjectId(id) {
 }
 
 async function closeDb() {
-	if (client) {
-		await client.close();
-		client = null;
+	const current = client;
+	client = null;
+	connectPromise = null;
+	if (current) {
+		await current.close();
 	}
 }
 

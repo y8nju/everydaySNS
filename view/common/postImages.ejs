@@ -1,0 +1,19 @@
+<%
+	const images = Array.isArray(attachs) ? attachs : [];
+	const withPreviewWrap = typeof includePreviewWrap !== 'undefined' && includePreviewWrap;
+%>
+<% if (images.length > 0) { %>
+	<div class="imageContainer">
+		<div style="padding-bottom: 200px;"></div>
+		<div class="imageWrap row">
+			<% images.forEach(elm => { %>
+				<div class="img" style="background-image: url('<%= elm %>');">
+					<img src="<%= elm %>" alt="">
+				</div>
+			<% }) %>
+		</div>
+		<% if (withPreviewWrap) { %>
+			<div class="previewWrap"></div>
+		<% } %>
+	</div>
+<% } %>

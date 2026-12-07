@@ -1,19 +1,22 @@
 const { getCollection } = require('./db');
 
-function accountsCollection() {
+async function accountsCollection() {
 	return getCollection('accounts');
 }
 
 async function insertOne(doc) {
-	return accountsCollection().insertOne(doc);
+	const col = await accountsCollection();
+	return col.insertOne(doc);
 }
 
 async function findById(target) {
-	return accountsCollection().findOne({ id: target });
+	const col = await accountsCollection();
+	return col.findOne({ id: target });
 }
 
 async function updateUserImg(userId, url) {
-	return accountsCollection().updateOne(
+	const col = await accountsCollection();
+	return col.updateOne(
 		{ id: userId },
 		{ $set: { image: url } }
 	);

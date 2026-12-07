@@ -5,19 +5,19 @@
 	<link rel="stylesheet" href="/css/article/article.css">
 </head>
 <body>
-	<%- include("../common/header.ejs") %> 
+	<%- include("../common/header.ejs", { headerMode: "user", user }) %>
 	<main>
 		<div id="modify">
 			<article class="postcontainer card col">
 				<h3>수정하기</h3>
 				<div class="writerInfo row">
-					<img src="<%= found.writerInfo.image %>" alt="<%= found.writerInfo.id %> image" class="userProfileImg" onerror="this.src='/images/user/userProfile.png'">
+					<img src="<%= found.writerInfo.image || '/images/user/userProfile.png' %>" alt="<%= found.writerInfo.id %> image" class="userProfileImg" onerror="this.src='/images/user/userProfile.png'">
 					<div>
 						<p class="writerId">
 							<span>@<%= found.writerInfo.id %></span>
-							<% if(found.type == 'private') {%> 
+							<% if (found.type === 'private') { %>
 								<span class="isPraivate"><i class="fi fi-rr-eye-crossed"></i></span>
-							<% } %> 
+							<% } %>
 						</p>
 						<label class="row">
 							<input type="checkbox" name="type" value="private" class="privatChk" form="updatePostForm" <%= found.type === 'private' ? 'checked' : '' %>><span>비공개</span>
@@ -28,81 +28,20 @@
 					<form id="updatePostForm" action="/article/modify" method="post" enctype="multipart/form-data" class="col writeForm" name="updatePostForm">
 						<input type="hidden" name="id" value="<%= found._id.toString() %>">
 						<textarea name="message" autofocus><%= found.post %></textarea>
-						<%if(found.attachs[0]) { %>
-								<div class="imageContainer">
-									<div style="padding-bottom: 200px;"></div>
-									<div class="imageWrap row">
-										<% found.attachs.forEach(elm => { %> 
-											<div class="img" style="background-image: url('<%= elm %>');">
-											<img src="<%= elm %>" alt=""></div>
-										<% }) %> 
-									</div>
-									<div class="previewWrap"></div>
-								</div>
-							<%}%>
-							<label for="attaches" class="row fileModify">
-								<span class="btn fileBtn" type="button"><i class="fi fi-rr-picture"></i> 파일 변경하기</span>
-								<input type="file" name="attaches" id="attaches" accept="image/*" onchange="preview(event)" multiple>
-							</label>
-							<div>
-								<button class="modifyBtn">
-									저장하기
-								</button>
-							</div>
+						<%- include("../common/postImages.ejs", { attachs: found.attachs, includePreviewWrap: true }) %>
+						<label for="attaches" class="row fileModify">
+							<span class="btn fileBtn" type="button"><i class="fi fi-rr-picture"></i> 파일 변경하기</span>
+							<input type="file" name="attaches" id="attaches" accept="image/*" onchange="preview(event)" multiple>
+						</label>
+						<div>
+							<button class="modifyBtn">저장하기</button>
+						</div>
 					</form>
 				</div>
 			</article>
 		</div>
 	</main>
-	<script>
-		userInfoLink();
-		function userInfoLink() {
-			let userInfoLink = document.querySelector('.headerRight');
-			let html = `
-				<div class="userInfoLink row" onclick="location.href='/user'">
-					<div>
-						<p class="userId">@<%= user.id %></p>
-					</div>
-					<img src="<%=user.image %>" alt="user profile image" class="userProfileImg" onerror="this.src='/images/user/userProfile.png'">
-					</div>`
-			userInfoLink.innerHTML = html;
-		}
-		const message = document.updatePostForm.message;
-		const len = message.value.length;
-		message.focus();
-		message.setSelectionRange(len, len);
-
-		function preview(evt) {
-			let imageContainer = document.querySelector('.imageContainer');
-			if(!imageContainer) {
-				let html = `
-					<div class="imageContainer">
-						<div style="padding-bottom: 200px;"></div>
-						<div class="previewWrap"></div>
-					</div>
-				`
-				document.querySelector('.fileModify').insertAdjacentHTML(
-					'beforebegin', html
-				);
-			}else {
-				const imageWrap = document.querySelector('.imageWrap');
-				if (imageWrap) imageWrap.style.display = 'none';
-			}
-			document.querySelector(".previewWrap").innerHTML ="";
-			if (evt.target.files) {
-				for (let i = 0; i < evt.target.files.length; i++) {
-					let reader = new FileReader();
-					reader.readAsDataURL(evt.target.files[i]);
-					reader.onload = function(rst){
-						const div = document.createElement('div');
-						const img = document.createElement("img");
-						img.src = rst.target.result;
-						document.querySelector(".previewWrap").appendChild(div).appendChild(img);
-						div.setAttribute('style', 'background-image:url(' + rst.target.result + ')');
-					}
-				}
-			}
-		}
-	</script>
+	<script src="/js/common/imagePreview.js"></script>
+	<script src="/js/article/modify.js"></script>
 </body>
 </html>
