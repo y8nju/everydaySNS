@@ -62,7 +62,8 @@ header {
 	padding: .4rem .8rem .4rem 1rem ;
 	transition: all .3s;
 }
-.loginoutLink button {
+.loginoutLink button,
+.loginoutLink button:hover {
 	border: none;
 	color: var(--gray777);
 	background-color: transparent;
