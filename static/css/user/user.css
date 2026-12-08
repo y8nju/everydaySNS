@@ -1,90 +1,104 @@
 #myinfo {
-	width: 700px;
-}
-.profileSection {
-	width: 92%;
-	align-items: center;
-	margin: 0 auto 1rem;
-}
-.profileSection form {
-	width: fit-content;
-	margin-right: 1rem;
-}
-.profileSection .userProfileImg {
-	width: 10rem;
-	height: 10rem;
-	display: block;
-	border: var(--border);
-	object-fit: cover;
-	margin-right: 0;
-}
-.profileSection  input#profile {
-	width: 1px;
-	height: 1px;
-	border: transparent;
-}
-.profileSection  input#profile::file-selector-button {
-	display: none;
-}
-.profileSection .updateBtn {
-	font-size: .9rem;
-	border: var(--border);
-	border-radius: 0.2rem;
-	color: var(--gray777);
-	margin: 0 auto;
-	padding: .2rem .6rem;
-	display: none;
-}
-.infoContainer .userInfo {
-	align-items: center;
-	line-height: 1;
-	color: var(--gray777);
-	margin-bottom: 1rem;
-}
-.infoContainer .userId {
-	margin: -.5rem .4rem 0 0;
-}
-.infoContainer button {
-	font-size: .8rem;
-	line-height: 1.3rem;
-	letter-spacing: -1px;
-	border: var(--border);
-	border-radius: 1rem;
-	color: var(--gray777);
-	background-color: #fff;
-	margin-left: auto;
-	padding: 0.2rem 0.6rem;
-	transition: all .3s;
-}
-.infoContainer button:hover {
-	background-color: var(--bgLight);
-}
-.postInfo {
-text-align: center;
-font-size: .8rem;
-}
-@media (max-width: 575px) {
-	#myinfo {
-		width: 100vw;
-	}
+	width: min(700px, 100%);
+
 	.profileSection {
-		width: 100%;
-		padding: 0 16px;
-		margin-bottom: .6rem;
+		width: 92%;
+		align-items: center;
+		margin: 0 auto 1rem;
+
+		form {
+			width: fit-content;
+			margin-inline-end: 1rem;
+		}
+
+		.userProfileImg {
+			width: 10rem;
+			height: 10rem;
+			display: block;
+			border: var(--border);
+			object-fit: cover;
+			margin-inline-end: 0;
+		}
+
+		input#profile {
+			width: 1px;
+			height: 1px;
+			border: transparent;
+
+			&::file-selector-button {
+				display: none;
+			}
+		}
+
+		.updateBtn {
+			font-size: 0.9rem;
+			border: var(--border);
+			border-radius: 0.2rem;
+			color: var(--gray777);
+			margin-inline: auto;
+			padding: 0.2rem 0.6rem;
+			display: none;
+		}
+
+		@media (width <= 575px) {
+			width: 100%;
+			padding-inline: 16px;
+			margin-block-end: 0.6rem;
+
+			.userProfileImg {
+				width: 7rem;
+				height: 7rem;
+			}
+		}
 	}
-	.profileSection .userProfileImg {
-		width: 7rem;
-		height: 7rem;
+
+	.infoContainer {
+		.userInfo {
+			align-items: center;
+			line-height: 1;
+			color: var(--gray777);
+			margin-block-end: 1rem;
+		}
+
+		.userId {
+			margin: -0.5rem 0.4rem 0 0;
+
+			@media (width <= 575px) {
+				font-size: 1.2rem;
+			}
+		}
+
+		button {
+			font-size: 0.8rem;
+			line-height: 1.3rem;
+			letter-spacing: -1px;
+			border: var(--border);
+			border-radius: 1rem;
+			color: var(--gray777);
+			background-color: #fff;
+			margin-inline-start: auto;
+			padding: 0.2rem 0.6rem;
+			transition: background-color 0.3s;
+
+			&:hover {
+				background-color: var(--bgLight);
+			}
+
+			@media (width <= 575px) {
+				span {
+					position: absolute;
+					width: 1px;
+					height: 1px;
+					overflow: hidden;
+					clip-path: inset(50%);
+					white-space: nowrap;
+				}
+			}
+		}
 	}
-	.infoContainer .userId {
-		font-size: 1.2rem;
-	}
-	.infoContainer button span {
-		position: absolute; 
-		top :auto;
-		left: -10000px; 
-		width: 1px; 
-		height: 1px; 
-		overflow: hidden;
+
+	.postInfo {
+		text-align: center;
+		font-size: 0.8rem;
 	}
 }

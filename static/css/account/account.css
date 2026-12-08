@@ -1,101 +1,124 @@
 input {
 	width: 100%;
-	font-size: .9rem;
+	font-size: 0.9rem;
 	line-height: 1;
-	padding: .6rem .9rem;
+	padding: 0.6rem 0.9rem;
+
+	@media (width <= 575px) {
+		font-size: 0.8rem;
+		padding: 0.6rem;
+	}
 }
+
 label {
 	display: inline-block;
-	margin-bottom: .4rem;
+	margin-block-end: 0.4rem;
 	color: var(--gray777);
 	font-weight: 600;
 }
+
 button {
 	width: 100%;
 	border: transparent;
 	border-radius: 2rem;
 	color: #fff;
 	background-color: var(--gray);
-	padding: .9rem;
-	transition: all .3s;
+	padding: 0.9rem;
+	transition: background-color 0.3s, border-radius 0.3s;
+
+	&:hover {
+		background-color: var(--gray777);
+	}
+
+	&:active {
+		border-radius: 0.5rem;
+	}
+
+	@media (width <= 575px) {
+		padding: 0.8rem;
+	}
 }
-button:hover {
-	background-color: var(--gray777);
-}
-button:active {
-	border-radius: .5rem;
-}
+
 .signupLink {
 	text-align: center;
-	margin-top: 1.8rem;
-}
-.signupLink a {
-	font-size: 1.1rem;
-	font-weight: 600;
-	text-decoration: underline;
-	color: var(--ongolingColor);
+	margin-block-start: 1.8rem;
+
+	a {
+		font-size: 1.1rem;
+		font-weight: 600;
+		text-decoration: underline;
+		color: var(--ongolingColor);
+	}
+
+	@media (width <= 575px) {
+		font-size: 0.8rem;
+
+		a {
+			font-size: 0.9rem;
+		}
+	}
 }
 
-#signin, #signup {
-	width: 400px;
-}
-#signin .signForm > div,
-#signup .signupForm > div  {
-	margin: 1.1rem 0;
-	font-size: .9rem;
-}
-#signup .signupForm .errorMsg {
-	margin-top: .4rem;
-}
+#signin,
+#signup {
+	width: min(400px, calc(100vw - 32px));
 
-#signComplete h1 {
-	margin-bottom: 3rem;
-}
-#signComplete .textContent {
-	text-align: center;
-	line-height: 2;
-}
-#signComplete .userId {
-	color: var(--successColor);
-}
-#signComplete .signinBtn {
-	width: fit-content;
-	text-decoration: none;
-	margin: 2rem auto;
-	padding: 0.9rem 1.4rem;
-}
+	:is(.signForm, .signupForm) > div {
+		margin-block: 1.1rem;
+		font-size: 0.9rem;
 
-@media (max-width: 575px) {
-	h1 {
-		font-size: 1.6rem;
+		@media (width <= 575px) {
+			margin-block: 0.8rem;
+			font-size: 0.8rem;
+		}
 	}
-	input {
-		font-size: .8rem;
-		padding: .6rem;
-	}
-	button {
-		padding: .8rem
-	}
-	#signin, #signup {
-		max-width: calc(100vw - 32px);
-		width: 88vw;
+
+	@media (width <= 575px) {
+		width: min(88vw, calc(100vw - 32px));
 		height: max-content;
 		align-self: center;
-		margin-top: -5vh;
-	}
-	#signin {
-		margin-top: -20vh;
-	}
-	#signin .signForm > div, 
-	#signup .signupForm > div {
-		margin: .8rem 0;
-		font-size: .8rem;
+		margin-block-start: -5dvh;
 
+		h1 {
+			font-size: 1.6rem;
+		}
 	}
-	.signupLink {
-		font-size: .8rem;
+}
+
+#signin {
+	@media (width <= 575px) {
+		margin-block-start: -20dvh;
 	}
-	.signupLink a {
-		font-size: .9rem;
+}
+
+#signup {
+	.signupForm .errorMsg {
+		margin-block-start: 0.4rem;
+	}
+}
+
+#signComplete {
+	h1 {
+		margin-block-end: 3rem;
+
+		@media (width <= 575px) {
+			font-size: 1.6rem;
+		}
+	}
+
+	.textContent {
+		text-align: center;
+		line-height: 2;
+	}
+
+	.userId {
+		color: var(--successColor);
+	}
+
+	.signinBtn {
+		width: fit-content;
+		text-decoration: none;
+		margin: 2rem auto;
+		padding: 0.9rem 1.4rem;
 	}
 }

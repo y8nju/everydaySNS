@@ -1,95 +1,105 @@
 header {
-	width: 100vw;
+	width: 100%;
 	height: var(--headerHeight);
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	position: fixed;
-	top: 0; 
-	left: 0;
-	font-family: 'EarlyFontDiary';
+	inset: 0 0 auto 0;
+	font-family: 'EarlyFontDiary', sans-serif;
 	text-align: center;
 	background-color: #fff;
-	box-shadow: rgba(0, 0, 0, 0.05) 0px 1px 2px 0px;
-	padding: 0 2rem;
+	box-shadow: rgb(0 0 0 / 5%) 0 1px 2px 0;
+	padding-inline: 2rem;
 	z-index: 100;
-}
 
-/* headerCenter */
-.headerCenter {
-	position: absolute;
-	left: 50%;
-	transform: translateX(-50%);
-}
-.logo {
-	font-size: 1.6rem;
-}
-.logo > i {
-	font-size: 1.6rem;
-	font-style: normal;
-	color: var(--ongolingColor);
-}
-
-/* headerRight */
-.headerRight {
-	font-family: Pretendard;
-	font-size: .9rem;
-	cursor: pointer;
-}
-.userInfoLink {
-	align-items: flex-end;
-	border-radius: 3.3rem;
-	padding: 0.4rem 1rem;
-	transition: all .3s;
-}
-.userInfoLink:hover, .userInfoLink:active {
-	background-color: #eee;
-}
-.userInfoLink .userId {
-	font-weight: 600;
-	color: var(--gray777);
-	margin-bottom: 0.4rem;
-}
-.userInfoLink .userProfileImg {
-	width: 3rem;
-	height: 3rem;
-	margin-right: 0;
-	margin-left: .4rem;
-}
-.loginoutLink {
-	display: inline-block;
-	border-radius: 1rem;
-	padding: .4rem .8rem .4rem 1rem ;
-	transition: all .3s;
-}
-.loginoutLink button,
-.loginoutLink button:hover {
-	border: none;
-	color: var(--gray777);
-	background-color: transparent;
-	padding: 0;
-}
-.loginoutLink:hover, .loginoutLink:active {
-	background-color: #eee;
-}
-
-@media (max-width: 575px) {
-	header {
-		padding: 0 16px;
+	@media (width <= 575px) {
+		padding-inline: 16px;
 	}
+
+	.headerCenter {
+		position: absolute;
+		inset-inline-start: 50%;
+		translate: -50% 0;
+	}
+
 	.logo {
-		font-size: 1.4rem;
+		font-size: 1.6rem;
+
+		& > i {
+			font-size: 1.6rem;
+			font-style: normal;
+			color: var(--ongolingColor);
+		}
+
+		@media (width <= 575px) {
+			font-size: 1.4rem;
+		}
 	}
+
+	.headerRight {
+		font-family: Pretendard, sans-serif;
+		font-size: 0.9rem;
+		cursor: pointer;
+	}
+
 	.userInfoLink {
-		padding: .2rem .4rem;
-		margin-right: -.4rem;
+		align-items: flex-end;
+		border-radius: 3.3rem;
+		padding: 0.4rem 1rem;
+		transition: background-color 0.3s;
+
+		&:is(:hover, :active) {
+			background-color: #eee;
+		}
+
+		.userId {
+			font-weight: 600;
+			color: var(--gray777);
+			margin-block-end: 0.4rem;
+		}
+
+		.userProfileImg {
+			width: 3rem;
+			height: 3rem;
+			margin-inline: 0.4rem 0;
+		}
+
+		@media (width <= 575px) {
+			padding: 0.2rem 0.4rem;
+			margin-inline-end: -0.4rem;
+
+			.userProfileImg {
+				width: 2.2rem;
+				height: 2.2rem;
+			}
+		}
 	}
-	.userInfoLink .userProfileImg {
-		width: 2.2rem;
-		height: 2.2rem;
-	}
+
 	.loginoutLink {
-		padding: .2rem .4rem;
-		margin-right: -.4rem;
+		display: inline-block;
+		border-radius: 1rem;
+		padding: 0.4rem 0.8rem 0.4rem 1rem;
+		transition: background-color 0.3s;
+
+		&:is(:hover, :active) {
+			background-color: #eee;
+		}
+
+		button {
+			border: none;
+			color: var(--gray777);
+			background-color: transparent;
+			padding: 0;
+
+			&:hover {
+				background-color: transparent;
+			}
+		}
+
+		@media (width <= 575px) {
+			padding: 0.2rem 0.4rem;
+			margin-inline-end: -0.4rem;
+		}
 	}
 }
